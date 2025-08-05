@@ -1,0 +1,184 @@
+{% extends "base.html" %}
+{% load static %}
+{% load format_extras %}
+{% block content %}
+
+<main>
+    <div class="container-fluid px-4">
+        <h1 class="mt-4">Dashboard</h1>
+        <br>
+        <form method="get" id="filtro-form">
+            <select name="mes" class="form-control d-inline w-auto" onchange="this.form.submit();">
+                {% for m in meses %}
+                {% if m == mes %}
+                <option value="{{ m }}" selected>{{ m }}</option>
+                {% else %}
+                <option value="{{ m }}">{{ m }}</option>
+                {% endif %}
+                {% endfor %}
+            </select>
+
+            <select name="anio" class="form-control d-inline w-auto" onchange="this.form.submit();">
+                {% for y in anios %}
+                {% if y == anio %}
+                <option value="{{ y }}" selected>{{ y }}</option>
+                {% else %}
+                <option value="{{ y }}">{{ y }}</option>
+                {% endif %}
+                {% endfor %}
+            </select>
+        </form>
+        <br>
+        <div class="row">
+            <div class="col-xl-3 col-md-6">
+                <div class="card bg-success text-white mb-4">
+                    <div class="card-footer d-flex align-items-center justify-content-between">
+                        <a>INGRESOS</a>
+                        <div class="small text-white"> </div>
+                    </div>
+                    <div class="card-body text-center" style="font-size: 2rem;">
+                        {{ total_ingresos|chilean_peso }}
+                    </div>
+
+                </div>
+            </div>
+            <div class="col-xl-3 col-md-6">
+                <div class="card bg-danger text-white mb-4">
+                    <div class="card-footer d-flex align-items-center justify-content-between">
+                        <a>GASTOS</a>
+                        <div class="small text-white"></div>
+                    </div>
+                    <div class="card-body text-center" style="font-size: 2rem;">
+                        {{ total_gastos|chilean_peso }}
+                    </div>
+
+                </div>
+            </div>
+            <div class="col-xl-3 col-md-6">
+                <div class="card bg-warning text-white mb-4">
+                    <div class="card-footer d-flex align-items-center justify-content-between">
+                        <a>BALANCE</a>
+                        <div class="small text-white"></div>
+                    </div>
+                    <div class="card-body text-center" style="font-size: 2rem;">
+                        {{ balance|chilean_peso }}
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-3 col-md-6">
+                <div class="card bg-primary text-white mb-4">
+                    <div class="card-footer d-flex align-items-center justify-content-between">
+                        <a>CIGARROS</a>
+                        <div class="small text-white"></div>
+                    </div>
+                    <div class="card-body text-center" style="font-size: 2rem;">
+                        {{ total_cigarros|chilean_peso }}
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!--<div class="row">
+
+                            <div class="col-xl-6">
+                                <div class="card mb-4">
+                                    <div class="card-header">
+                                        <i class="fas fa-chart-area me-1"></i>
+                                        Area Chart Example
+                                    </div>
+                                    <div class="card-body"><canvas id="myAreaChart" width="100%" height="40"></canvas></div>
+                                </div>
+                            </div>
+                            <div class="col-xl-6">
+                                <div class="card mb-4">
+                                    <div class="card-header">
+                                        <i class="fas fa-chart-bar me-1"></i>
+                                        Bar Chart Example
+                                    </div>
+                                    <div class="card-body"><canvas id="myBarChart" width="100%" height="40"></canvas></div>
+                                </div>
+                            </div>
+                        </div> -->
+        <form method="post" class="mb-4" style="background: #f8f9fa; padding: 1rem; border-radius: 8px;">
+            {% csrf_token %}
+            <div class="row">
+                <div class="col-md-2">
+                    {{ form.created_at }}
+                </div>
+                <div class="col-md-2">
+                    {{ form.monto }}
+
+                </div>
+                <div class="col-md-2">
+                    <select name="tipo" class="form-control" required>
+                        <option value="">Tipo</option>
+                        <option value="ingreso">Ingreso</option>
+                        <option value="gasto">Gasto</option>
+                        <option value="cigarro">Cigarro</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <select name="metodo_pago" class="form-control" required>
+                        <option value="">Método de Pago</option>
+                        <option value="efectivo">Efectivo</option>
+                        <option value="debito">Débito</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <input type="text" name="description" class="form-control" placeholder="Descripción">
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary w-100">Agregar</button>
+                </div>
+            </div>
+        </form>
+        <div class="card mb-4">
+            <div class="card-header">
+                <i class="fas fa-table me-1"></i>
+                Control de Caja
+            </div>
+            <div class="card-body">
+                <table id="datatablesSimple">
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Tipo</th>
+                            <th>Método de Pago</th>
+                            <th>Descripción</th>
+                            <th>Monto</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tfoot>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Tipo</th>
+                            <th>Método de Pago</th>
+                            <th>Descripción</th>
+                            <th>Monto</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </tfoot>
+                    <tbody>
+                        {% for item in caja %}
+                        <tr>
+                            <td>{{ item.created_at }}</td>
+                            <td>{{ item.tipo|capfirst }}</td>
+                            <td>{{ item.metodo_pago|capfirst }}</td>
+                            <td>{{ item.description|capfirst }}</td>
+                            <td>{{ item.monto|chilean_peso }}</td>
+                            <td>
+                                <a href="{% url 'eliminar_registro' id=item.id %}" class="btn btn-danger btn-sm"
+                                    onclick="return confirm('¿Estás seguro de que quieres eliminar este registro?');">
+                                    Eliminar
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</main>
+{% endblock %}
